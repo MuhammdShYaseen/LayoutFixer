@@ -8,7 +8,10 @@ public static class Words
     const string BaseUrl = "https://raw.githubusercontent.com/hermitdave/FrequencyWords/master/content/2018/";
 
     // Arabic prefixes tried when the whole word isn't in the list (longest first).
-    static readonly string[] ArabicPrefixes = ["وال", "بال", "فال", "كال", "لل", "ال", "و", "ف", "ب", "ل"];
+    static readonly string[] ArabicPrefixes = ["", "وال", "بال", "فال", "كال", "لل", "ال", "و", "ف", "ب", "ل"];
+
+    // Arabic suffixes, already normalized (ة → ه).
+    static readonly string[] ArabicSuffixes = ["", "ها", "هم", "هن", "كم", "كن", "نا", "ني", "ه", "ك", "ي"];
 
     static readonly HashSet<string> Contractions = ["t", "s", "m", "d", "re", "ll", "ve"];
 
@@ -79,8 +82,13 @@ public static class Words
         int rank = Find(_ar, a);
         if (rank >= 0) return rank;
         foreach (var p in ArabicPrefixes)
-            if (a.StartsWith(p) && a.Length - p.Length >= 2 && (rank = Find(_ar, a[p.Length..])) >= 0)
-                return rank;
+        {
+            if (!a.StartsWith(p)) continue;
+            var stem = a[p.Length..];
+            foreach (var x in ArabicSuffixes)
+                if (stem.EndsWith(x) && stem.Length - x.Length >= (x.Length == 0 ? 2 : 3) && Find(_ar, stem[..^x.Length]) is var r and >= 0)
+                    return r;
+        }
         return -1;
     }
 
