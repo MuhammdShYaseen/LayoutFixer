@@ -1,4 +1,3 @@
-using System.Drawing.Text;
 using Microsoft.Win32;
 
 namespace LayoutFixer;
@@ -30,21 +29,21 @@ internal sealed class TrayApp : ApplicationContext
     {
         _watcher = new Watcher(AppContext.BaseDirectory);
 
-        var auto = new ToolStripMenuItem("التصحيح التلقائي") { Checked = true, CheckOnClick = true };
+        var auto = new ToolStripMenuItem("Auto-correct") { Checked = true, CheckOnClick = true };
         auto.CheckedChanged += (_, _) => _watcher.AutoFix = auto.Checked;
 
-        var startup = new ToolStripMenuItem("التشغيل مع ويندوز") { Checked = IsStartupEnabled(), CheckOnClick = true };
+        var startup = new ToolStripMenuItem("Start with Windows") { Checked = IsStartupEnabled(), CheckOnClick = true };
         startup.CheckedChanged += (_, _) => SetStartup(startup.Checked);
 
-        var exit = new ToolStripMenuItem("خروج", null, (_, _) => ExitThread());
+        var exit = new ToolStripMenuItem("Exit", null, (_, _) => ExitThread());
 
-        var menu = new ContextMenuStrip { RightToLeft = RightToLeft.Yes };
+        var menu = new ContextMenuStrip();
         menu.Items.AddRange(new ToolStripItem[] { auto, startup, new ToolStripSeparator(), exit });
 
         _tray = new NotifyIcon
         {
-            Icon = MakeIcon(),
-            Text = "LayoutFixer — Pause لقلب الكلمة يدوياً",
+            Icon = Icon.ExtractAssociatedIcon(Environment.ProcessPath!) ?? SystemIcons.Application,
+            Text = "LayoutFixer - press Pause to flip a word",
             ContextMenuStrip = menu,
             Visible = true
         };
@@ -60,7 +59,7 @@ internal sealed class TrayApp : ApplicationContext
         }
         catch (Exception ex)
         {
-            _tray.ShowBalloonTip(5000, AppName, "تعذّر تحميل القواميس: " + ex.Message, ToolTipIcon.Error);
+            _tray.ShowBalloonTip(5000, AppName, "Could not load dictionaries: " + ex.Message, ToolTipIcon.Error);
         }
     }
 
@@ -83,19 +82,5 @@ internal sealed class TrayApp : ApplicationContext
         using var key = Registry.CurrentUser.CreateSubKey(RunKey);
         if (enabled) key.SetValue(AppName, $"\"{Environment.ProcessPath}\"");
         else key.DeleteValue(AppName, false);
-    }
-
-    static Icon MakeIcon()
-    {
-        using var bmp = new Bitmap(32, 32);
-        using (var g = Graphics.FromImage(bmp))
-        using (var font = new Font("Segoe UI", 15, FontStyle.Bold, GraphicsUnit.Pixel))
-        using (var format = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
-        {
-            g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
-            g.Clear(Color.FromArgb(0, 120, 215));
-            g.DrawString("ع", font, Brushes.White, new RectangleF(0, 0, 32, 32), format);
-        }
-        return Icon.FromHandle(bmp.GetHicon());
     }
 }

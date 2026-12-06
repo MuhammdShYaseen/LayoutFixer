@@ -7,6 +7,9 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RollForward>Major</RollForward>
+    <AssemblyName>LayoutFixer</AssemblyName>
+    <RootNamespace>LayoutFixer</RootNamespace>
+    <ApplicationIcon>layoutfixer.ico</ApplicationIcon>
   </PropertyGroup>
 
 </Project>
