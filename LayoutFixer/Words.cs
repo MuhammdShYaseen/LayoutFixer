@@ -79,8 +79,7 @@ public static class Words
 
         var a = NormalizeArabic(core);
         if (a.Length < 2) return -1;
-        int rank = Find(_ar, a);
-        if (rank >= 0) return rank;
+        
         foreach (var p in ArabicPrefixes)
         {
             if (!a.StartsWith(p)) continue;
