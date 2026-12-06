@@ -199,9 +199,20 @@ internal sealed class Watcher : IDisposable
 
     static bool Down(int vk) => (GetAsyncKeyState(vk) & 0x8000) != 0;
 
+    /// <summary>
+    /// The window that actually receives the typing. In WebView2/Electron/UWP apps (e.g. WhatsApp)
+    /// it lives on another thread than the top-level window, and only that thread's layout changes.
+    /// </summary>
+    static IntPtr FocusWindow()
+    {
+        var info = new GUITHREADINFO { cbSize = Marshal.SizeOf<GUITHREADINFO>() };
+        if (GetGUIThreadInfo(0, ref info) && info.hwndFocus != IntPtr.Zero) return info.hwndFocus;
+        return GetForegroundWindow();
+    }
+
     static Lang? CurrentLang()
     {
-        var hkl = GetKeyboardLayout(GetWindowThreadProcessId(GetForegroundWindow(), out _));
+        var hkl = GetKeyboardLayout(GetWindowThreadProcessId(FocusWindow(), out _));
         return (hkl.ToInt64() & 0x3FF) switch
         {
             0x09 => Lang.English,
@@ -217,7 +228,7 @@ internal sealed class Watcher : IDisposable
         GetKeyboardLayoutList(layouts.Length, layouts);
         var hkl = layouts.FirstOrDefault(h => (h.ToInt64() & 0x3FF) == primary);
         if (hkl != IntPtr.Zero)
-            PostMessage(GetForegroundWindow(), WM_INPUTLANGCHANGEREQUEST, IntPtr.Zero, hkl);
+            PostMessage(FocusWindow(), WM_INPUTLANGCHANGEREQUEST, IntPtr.Zero, hkl);
     }
 
     /// <summary>Sends <paramref name="erase"/> backspaces, then the text, then an optional key.</summary>
